@@ -1,0 +1,37 @@
+# Dependencies
+/vendor/
+
+# Composer
+composer.phar
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Cache and temporary files
+/cache/
+/tmp/
+/temp/
+/logs/
+/tests/
+
+# IDEs
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated files
+*.cache
+
+# Build artifacts
+dist/
+build/
+
+# Local configuration
+*.local.php

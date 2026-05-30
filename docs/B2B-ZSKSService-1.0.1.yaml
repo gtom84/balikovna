@@ -1,0 +1,834 @@
+openapi: 3.1.0
+info:
+  title: B2B-ZSKSService
+  description: B2B-ZSKSService
+  version: 1.0.1
+servers:
+  - url: http://localhost:8080/restservices/ZSKSService/v1
+    description: Development server
+  - url: https://b2b-test.postaonline.cz:444/restservices/ZSKSService/v1
+    description: Testing server
+  - url: https://b2b.postaonline.cz:444/restservices/ZSKSService/v1
+    description: Production server
+tags:
+  - name: CZParcels
+paths:
+  /cz/parcels:
+    post:
+      description: The operation is used to pass data to shipments for further processing. It returns the address label to the shipment. It uses the shipment routing services. /  Operace slouží k předání dat k zásilkám do dalšího zpracování. Vrací adresní štítek k zásilce. Využívá služby směrování zásilky.
+      summary: Post Parcels Data.
+      tags:
+        - CZParcels
+      operationId: postParcels
+      security:
+        - Api-Token: [ ]
+          HMAC_SHA256_Auth: [ ]
+          Authorization-Timestamp: [ ]
+          Authorization-content-SHA256: [ ]
+      parameters:
+        - name: idContract
+          in: query
+          required: false
+          description: ID CCK of submitter. In case of non-completion, the submitter is the caller./ ID CČK složky podavatele. V případě nevyplnění, je podavatelem volající.
+          schema:
+            $ref: '#/components/schemas/IdContract'
+        - name: idContractConsolidator
+          in: query
+          required: false
+          description: ID CCK of Consolidator. If the sender of the parcel's informations is the Consolidator, it is necessary to fulfill the idContractConsolidator./ ID CČK složky sdružovatele. V případě, že informace o zásilce předává Sdružovatel, je nezbytné vyplnit položku idContractConsolidator.
+          schema:
+            $ref: '#/components/schemas/IdContract'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParcelsRequest'
+      responses:
+        '200':
+          description: Success. / Přijato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParcelsResponse'
+        '400':
+          $ref: '#/components/responses/400Response'
+        '401':
+          $ref: '#/components/responses/401Response'
+        '403':
+          $ref: '#/components/responses/403Response'
+        default:
+          $ref: '#/components/responses/defaultResponse'
+
+
+
+components:
+  securitySchemes:
+    Api-Token:
+      type: apiKey
+      in: header
+      name: Api-Token
+      description: |
+        Authorization and authentication by API key. This key is generated in User application.
+        In the User application is able to delete and generate a new key.
+
+        Autorizace a autentizace pomocí klíče API. Tento klíč je generován v uživatelské aplikaci.
+        V uživatelské aplikaci je možné smazat a vygenerovat nový klíč.
+
+        Example /Příklad:
+        ```
+        Api-Token: 123e4567-e89b-12d3-a456-426614174000
+        ```
+
+
+    HMAC_SHA256_Auth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: |
+        HMAC_SHA256_Auth is create of nonce (random string) and signature.
+
+        For the requests, the authorization by sercret key is neccessary. This secret key is generated in User application, secretKey is not part of the request.
+        The system of external partner generates 'nonce' - in form UUIDv4.
+        Signature is created as hash HMAC256 of this items:
+        ```
+        Authorization-Content-SHA256;Authorization-Timestamp;nonce
+        ```
+        as first parameter of HMAC function and
+        ```
+        secretKey
+        ```
+        as the second one. The secretKey is in Base64 format.
+
+        In case, that the request doesn't contain any body, the first parameter of HMAC function is created by this items:
+        ```
+        ;Authorization-Timestamp;nonce
+        ```
+
+        /
+
+        HMAC_SHA256_Auth je tvořen pomocí nonce (náhodný řežezec) a signature.
+
+        Pro požadavky je nutná autorizace tajného klíče. Tento tajný klíč je generován v uživatelské aplikaci, tajný klíč není součástí požadavku.
+        Systém externího partnera generuje 'nonce' - ve formátu UUIDv4.
+        Signature se vytvoří jako hash HMAC256 těchto položek:
+        ```
+        Authorization-Content-SHA256;Authorization-Timestamp;nonce
+        ```
+        jako první parametr HMAC funkce a
+        ```
+        secretKey
+        ```
+        jako druhý. SecretKey je ve formátu Base64.
+
+        V případě, že požadavek nemá tělo, je první parametr HMAC funkce tvořen z položek:
+        ```
+        ;Authorization-Timestamp;nonce
+        ```
+
+
+        Example /Příklad:
+        ```
+        Authorization: CP-HMAC-SHA256
+          nonce="74b03ffb-34e1-419e-8c6f-f8275bad9a41",
+          signature="QGBaYeY8loQZXbJRmj91JV2yTwsuBTME6wQhUrEm7mI="
+        ```
+
+
+
+    Authorization-Timestamp:
+      name: Authorization-Timestamp
+      in: header
+      type: apiKey
+      description: |
+        Authorization-Timestamp is used for count of HMAC_SHA256_Auth.The system of external partner generates the timestamp in form 'UTC UNIX Timestamp'.
+        This item must be connected to header as 'Authorization-Timestamp'.
+        This timestamp must be no longer time for 60 second, can't be in the future. The request with invalid timestamp will be refused with response code 401. /
+
+        Authorization-Timestamp je použito pro výpočet HMAC_SHA256_Auth. Systém externího partnera vygeneruje časové razítko ve formátu 'UTC UNIX Timestamp'.
+        Tato položka musí být připojena k hlavičce jako 'Authorization-Timestamp'.
+        Toto časové razítko nesmí být delší než čas 60 sekund, nemůže být v budoucnosti. Požadavek s neplatným časovým razítkem bude odmítnut s kódem odpovědi 401.
+
+        Example: /Příklad:
+        ```
+        Authorization-Timestamp: 1593561601
+        ```
+
+
+    Authorization-content-SHA256:
+      name: Authorization-Content-SHA256
+      in: header
+      type: apiKey
+      description: |
+        SHA256 of body of request. The system of external partner counts the hash SHA256 of 'requestBody' of JSON's body of request.
+        This hash must be connected to header as 'Authorization-Content-SHA256'.
+        In case that the conted hash doesn't agree with the hash of body in the request, request will be refused with response code 401.
+
+        SHA256 těla požadavku. Systém externího partnera počítá hash SHA256 'requestBody' těla požadavku JSON.
+        Tento hash musí být připojen k hlavičce jako 'Authorization-Content-SHA256'.
+        V případě, že tento hash nesouhlasí s hashem těla v požadavku, bude požadavek odmítnut s kódem odpovědi 401.
+
+        Example: / Příklad:
+        ```
+        Authorization-Content-SHA256:
+          f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8
+        ```
+
+
+  parameters:
+    xApiToken:
+      name: Api-Token
+      description: Api-Token - public part of the token, it is generated in User application./ Api-Token - veřejná část tokenu, je generována v Uživatelské aplikaci.
+      in: header
+      required: true
+      schema:
+        type: string
+        example: "123e4567-e89b-12d3-a456-426614174000"
+
+    # HMAC-SHA256 Signing Headers (documentation purpose only)
+    xHMACAuthorization:
+      name: Authorization
+      description: HMAC SHA256 Autorization. / Autorizace HMAC SHA256.
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 100
+        maxLength: 255
+        nullable: false
+        example: 'CP-HMAC-SHA256 nonce="74b03ffb-34e1-419e-8c6f-f8275bad9a41",signature="QGBaYeY8loQZXbJRmj91JV2yTwsuBTME6wQhUrEm7mI="'
+
+    xHMACAuthorizationTime:
+      name: Authorization-Timestamp
+      description: UTC Timestamp which is used for count. / UTC Časová značka použitá ve výpočtu.
+      in: header
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1593561600
+        maximum: 7952342400
+        nullable: false
+        example: 1593561601
+
+    xHMACAuthorizationContentSHA256:
+      name: Authorization-Content-SHA256
+      description: SHA256 of request body. / SHA256 těla požadavku.
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 64
+        maxLength: 64
+        nullable: false
+        example: "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"
+
+
+
+  responses:
+    400Response:
+      description: Incorrect input values, eg blank mandatory parameters.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Error'
+            maxItems: 10
+    401Response:
+      description: Unauthorized.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Error'
+            maxItems: 10
+    403Response:
+      description: Forbidden.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Error'
+            maxItems: 10
+    404Response:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Error'
+            maxItems: 10
+    defaultResponse:
+      description: An unexpected error, such as one of the services in use unavailable.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Error'
+            maxItems: 10
+
+  schemas:
+    IdContract:
+      type: string
+      pattern: '^\d{1,12}$'
+      description: ID defined for the B2B service of the relevant backend - ID CCK of submitter. / ID CČK složky podavatele.
+      example: '1112223334'
+
+    ParcelsRequest:
+      type: object
+      properties:
+        printParams:
+          $ref: "#/components/schemas/PrintParams"
+        parcelHeader:
+          $ref: "#/components/schemas/ParcelHeader"
+        parcelData:
+          $ref: "#/components/schemas/ParcelData"
+
+    ParcelHeader:
+      type: object
+      description: Basic information of the parcel. / Základní údaje zásilky.
+      required:
+        - sender
+      properties:
+        customerId:
+          $ref: '#/components/schemas/CustomerId'
+        postCode:
+          $ref: '#/components/schemas/Postcode'
+        sender:
+          $ref: '#/components/schemas/Sender'
+        cashOnDeliveryRecipient:
+          $ref: '#/components/schemas/CashOnDelivery'
+
+    ParcelsResponse:
+      type: object
+      description: Response for receiving data for parcels from DR and NB. / Response pro příjem dat k zásilkám balíkovny DR a NB
+      required:
+        - responseHeader
+      properties:
+        responseHeader:
+          $ref: '#/components/schemas/ResponseHeader'
+        responsePrintParams:
+          $ref: '#/components/schemas/ResponsePrintParams'
+
+    PrintParams:
+      type: object
+      description: Information for printing of the parcel label. / Informace pro tisk adresního štítu zásilky.
+      properties:
+        idForm:
+          $ref: '#/components/schemas/IdForm'
+        shiftHorizontal:
+          $ref: '#/components/schemas/ShiftHorizontal'
+        shiftVertical:
+          $ref: '#/components/schemas/ShiftVertical'
+        position:
+          $ref: '#/components/schemas/Position'
+
+    IdForm:
+      type: integer
+      format: int32
+      default: 20
+      minimum: -32768
+      maximum: 32767
+      description: TODO ***
+      example: 102
+
+    ShiftHorizontal:
+      type: integer
+      format: int32
+      default: 0
+      minimum: -128
+      maximum: 127
+      description: TODO ***
+      example: 0
+
+    ShiftVertical:
+      type: integer
+      format: int32
+      default: 0
+      minimum: -128
+      maximum: 127
+      description: TODO ***
+      example: 0
+
+    Position:
+      type: integer
+      format: int32
+      minimum: -32768
+      maximum: 32767
+      description: TODO ***
+      example: 1
+
+    CustomerId:
+      type: string
+      description: Technological number of the sender. / technologické číslo podavatele.
+      example: 'M04048'
+
+    Postcode:
+      type: string
+      description: Zip code of the submits post office. / PSČ podací pošty.
+      example: '13000'
+
+    Sender:
+      type: object
+      description: Sender's information. / Informace o odesílateli.
+      required:
+        - companyName
+      properties:
+        companyName:
+          $ref: '#/components/schemas/CompanyName'
+        additionalInfo:
+          $ref: '#/components/schemas/AdditionalInfo'
+        address:
+          $ref: '#/components/schemas/Address'
+        contacts:
+          $ref: '#/components/schemas/Contacts'
+
+    CashOnDelivery:
+      type: object
+      description: Recipient of the cash on delivery amount. / Příjemce dobírkové částky.
+      required:
+        - companyName
+      properties:
+        companyName:
+          $ref: '#/components/schemas/CompanyName'
+        additionalInfo:
+          $ref: '#/components/schemas/AdditionalInfo'
+        address:
+          $ref: '#/components/schemas/Address'
+        contacts:
+          $ref: '#/components/schemas/Contacts'
+        bankAccount:
+          $ref: '#/components/schemas/BankAccount'
+
+    ParcelData:
+      type: object
+      description: Parcel informations. / Parametry zásilky
+      required:
+        - parcelAddress
+        - parcelParams
+      properties:
+        parcelAddress:
+          $ref: '#/components/schemas/ParcelAddress'
+        parcelParams:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParcelParam'
+
+    ParcelParam:
+      type: object
+      description: parametr zásilky
+      required:
+        - recordID
+        - prefixParcelCode
+      properties:
+        recordID:
+          $ref: '#/components/schemas/RecordID'
+        parcelCode:
+          $ref: '#/components/schemas/ParcelCode'
+        prefixParcelCode:
+          $ref: '#/components/schemas/PrefixParcelCode'
+        insuredValue:
+          $ref: '#/components/schemas/InsuredValue'
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        weight:
+          $ref: '#/components/schemas/Weight'
+        length:
+          $ref: '#/components/schemas/Length'
+        width:
+          $ref: '#/components/schemas/Width'
+        height:
+          $ref: '#/components/schemas/Height'
+        vsVoucher:
+          $ref: '#/components/schemas/VsVoucher'
+        vsParcel:
+          $ref: '#/components/schemas/VsParcel'
+        notePrint:
+          $ref: '#/components/schemas/NotePrint'
+        specSym:
+          $ref: '#/components/schemas/SpecSym'
+        konsSym:
+          $ref: '#/components/schemas/KonsSym'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/Services'
+
+    Services:
+      type: object
+      description: doplňková služba
+      properties:
+        service:
+          $ref: '#/components/schemas/Service'
+
+    BankAccount:
+      type: object
+      description: Bank account of the recepient of the cash on delivery amount / Bankovní spojení příjemce dobírkové částky
+      required:
+        - account
+        - bank
+      properties:
+        prefixAccount:
+          type: string
+          pattern: '^\d{1,6}$'
+          maxLength: 6
+          description: Prefix for account. / Predčíslí k účtu.
+          example: '100300'
+        account:
+          type: string
+          pattern: '^\d{1,10}$'
+          maxLength: 10
+          description: Account number. / Číslo účtu.
+          example: '0011225566'
+        bank:
+          type: string
+          pattern: '^\d{1,4}$'
+          maxLength: 4
+          description: Bank code. / Kód banky.
+          example: '0100'
+
+    Address:
+      type: object
+      description: adresa
+      required:
+        - city
+      properties:
+        street:
+          $ref: '#/components/schemas/Street'
+        houseNumber:
+          $ref: '#/components/schemas/HouseNumber'
+        sequenceNumber:
+          $ref: '#/components/schemas/SequenceNumber'
+        partCity:
+          $ref: '#/components/schemas/PartCity'
+        city:
+          $ref: '#/components/schemas/City'
+        zipCode:
+          $ref: '#/components/schemas/ZipCode'
+
+
+    Contacts:
+      type: object
+      description: kontaktní údaje
+      properties:
+        mobileNumber:
+          type: string
+          description: Mobil phone. / Mobilní číslo.
+          example: '728400111'
+        emailAddress:
+          type: string
+          description: Email. / Email.
+          example: 'email@email.cz'
+
+    ParcelAddress:
+      type: object
+      description: adresát zásilky
+      properties:
+        recordID:
+          $ref: '#/components/schemas/RecordID'
+        firstName:
+          $ref: '#/components/schemas/FirstName'
+        surname:
+          $ref: '#/components/schemas/Surname'
+        companyName:
+          $ref: '#/components/schemas/CompanyName'
+        additionInfo:
+          $ref: '#/components/schemas/AdditionalInfo'
+        subject:
+          $ref: '#/components/schemas/Subject'
+        ic:
+          $ref: '#/components/schemas/Ic'
+        dic:
+          $ref: '#/components/schemas/Dic'
+        specification:
+          $ref: '#/components/schemas/Specification'
+        address:
+          $ref: '#/components/schemas/Address'
+        contacts:
+          $ref: '#/components/schemas/Contacts'
+#        bankConnection:
+#          $ref: '#/components/schemas/BankConnection'
+
+    RecordID:
+      type: string
+      description: Record ID or internal recipient designation. / ID záznamu nebo interní označení adresáta
+      example: '0125375'
+
+    ParcelCode:
+      type: string
+      description: ID zásilky
+      example: 'DV4201253759E'
+    PrefixParcelCode:
+      type: string
+      description: typ zásilky (prefix)
+      example: 'DV'
+    Weight:
+      type: number
+      format: double
+      description: hmotnost
+      example: 0.370
+    InsuredValue:
+      type: number
+      format: double
+      description: udaná cena
+      example: 35500.0
+    Amount:
+      type: number
+      format: double
+      description: dobírka
+      example: 544.1
+    Currency:
+      type: string
+      description: ISO kód měny dobírky
+      default: 'CZK'
+      example: 'CZK'
+    VsVoucher:
+      type: integer
+      format: int64
+      description: variabilní symbol poukázky
+      example: 1299518
+    VsParcel:
+      type: integer
+      format: int64
+      description: variabilní symbol zásilky
+      example: 1299518
+    SequenceParcel:
+      type: integer
+      format: int32
+      description: pořadí v rámci vícekusové zásilky
+      example: 1
+    QuantityParcel:
+      type: integer
+      format: int32
+      description: celkový počet zásilek vícekusové zásilky
+      example: 2
+    NotePrint:
+      type: string
+      description: poznámka pro tisk
+      example: 'ANDŽELA 4666550'
+    Height:
+      type: integer
+      format: int64
+      description: výška
+      example: 85
+    Length:
+      type: integer
+      format: int64
+      description: délka
+      example: 36
+    Width:
+      type: integer
+      format: int64
+      description: šířka
+      example: 50
+    SpecSym:
+      type: string
+      description: specifický symbol
+      example: '123'
+    KonsSym:
+      type: string
+      description: konstantní symbol
+      example: '321'
+    Service:
+      type: string
+      description: služba
+      example: '45'
+    FirstName:
+      type: string
+      description: jméno
+      example: 'Eva'
+    Surname:
+      type: string
+      description: příjmení
+      example: 'Suláková'
+    Subject:
+      type: string
+      description: typ adresáta
+      example: 'F'
+    Ic:
+      type: integer
+      format: int64
+      description: IČO
+      example: 1708759
+    Dic:
+      type: string
+      description: DIČ
+      example: 'DIC1708759'
+    Specification:
+      type: string
+      description: specifikace (např. datum narození)
+      example: '27.04.2026'
+    Sequence:
+      type: integer
+      format: int32
+      description: pořadí
+      example: 1
+
+    CompanyName:
+      type: string
+      description: Name of the sender or sender's company. /Název odesílatele nebo společnosti.
+      example: 'ABC Company'
+
+    AdditionalInfo:
+      type: string
+      description: Additional information to the sender's/addressee's name. / Doplňující informace k názvu podavatele nebo adresáta
+      example: 'Jan Koudela'
+
+
+    Street:
+      type: string
+      description: Street. / Ulice.
+      example: 'Římská'
+
+    HouseNumber:
+      type: string
+      description: House number. / Číslo popisné
+      example: '424'
+
+    SequenceNumber:
+      type: string
+      description: Sequence number. / Číslo orientační
+      example: '5'
+
+    PartCity:
+      type: string
+      description: Part of the city. / Část obce.
+      example: 'Rozdělov'
+
+    City:
+      type: string
+      description: City. / Obec.
+      example: 'Kladno'
+
+    ZipCode:
+      type: string
+      description: Zip code. / PSČ.
+      example: '27204'
+
+    IsoCountry:
+      type: string
+      description: ISO code of the country. / ISO kód země.
+      default: 'CZ'
+      example: 'CZ'
+
+    SubIsoCountry:
+      type: string
+      nullable: true
+      description: ISO code of the land. / ISO kód území.
+
+    MobileNumber:
+      type: string
+      description: mobil
+      example: '728400111'
+
+    EmailAddress:
+      type: string
+      description: email
+      example: 'email@email.cz'
+
+    ResponseHeader:
+      type: object
+      description: hlavička výstupu
+      required:
+        - resultHeader
+        - resultParcelData
+      properties:
+        resultHeader:
+          $ref: '#/components/schemas/ResultHeader'
+        resultParcelData:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultParcelData'
+
+    ResultHeader:
+      type: object
+      required:
+        - responseCode
+        - responseText
+      properties:
+        responseCode:
+          $ref: '#/components/schemas/ResponseCode'
+        responseText:
+          $ref: '#/components/schemas/ResponseText'
+
+    ResultParcelData:
+      type: object
+      required:
+        - recordNumber
+        - parcelCode
+      properties:
+        recordNumber:
+          $ref: '#/components/schemas/RecordNumber'
+        parcelCode:
+          $ref: '#/components/schemas/ParcelCode'
+        resultData:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultHeader'
+
+    ResponsePrintParams:
+      type: object
+      required:
+        - file
+      properties:
+        file:
+          $ref: '#/components/schemas/File'
+        printParamsResponse:
+          $ref: '#/components/schemas/ResultHeader'
+
+    ResponseCode:
+      type: integer
+      format: int32
+      description: Response code. / Výsledný kód
+
+    ResponseText:
+      type: string
+      description: Response text. / Výsledný text
+
+    RecordNumber:
+      type: string
+      description: Row number. / Číslo řádku
+      example: '1'
+
+    File:
+      type: string
+      format: byte
+      description: Files data. / Data souboru
+      example: '6pz+nIRNc68mzEno9Q3oCKjlqrldT2uuodmUJ/V'
+
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        x-request-id:
+          description: Identity uniquelly user transaction
+          type: string
+          example: ID-f81003313285-1592979767076-41-10
+        code:
+          type: integer
+          description: error code
+          example: -50
+        status:
+          type: string
+          description: error description
+          example: '500'
+        message:
+          type: string
+          description: error message
+          example: Internal error
+        moreInfo:
+          type: string
+          description: more info
+          example: Here is better detail of error. It could be some point to documentation or stacktrace and so on.
+        date:
+          type: string
+          example: '2022-02-16T10:48:11+01:00'
+      required:
+        - message

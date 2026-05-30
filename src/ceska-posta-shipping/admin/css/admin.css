@@ -1,0 +1,115 @@
+.cps-metabox-content {
+    padding: 5px 0;
+}
+
+.cps-metabox-content p {
+    margin: 8px 0;
+}
+
+.cps-metabox-content label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 3px;
+    font-size: 12px;
+}
+
+.cps-metabox-content select,
+.cps-metabox-content input[type="text"] {
+    width: 100%;
+    max-width: 200px;
+}
+
+.cps-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.cps-actions .button {
+    flex: 1;
+    text-align: center;
+}
+
+.cps-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cps-status-submitted {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.cps-status-delivered {
+    background: #d4edda;
+    color: #155724;
+}
+
+.cps-status-pending {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.cps-status-error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.cps-submit-result,
+.cps-status-detail {
+    margin-top: 10px;
+    padding: 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    display: none;
+}
+
+.cps-submit-result.success,
+.cps-status-detail.success {
+    display: block;
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.cps-submit-result.error,
+.cps-status-detail.error {
+    display: block;
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.cps-submit-result.loading,
+.cps-status-detail.loading {
+    display: block;
+    background: #cce5ff;
+    color: #004085;
+    border: 1px solid #b8daff;
+}
+
+.cps-status-history {
+    margin-top: 8px;
+}
+
+.cps-status-history table {
+    width: 100%;
+    font-size: 11px;
+    border-collapse: collapse;
+}
+
+.cps-status-history table th,
+.cps-status-history table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #e2e4e7;
+    text-align: left;
+}
+
+.cps-status-history table th {
+    background: #f1f1f1;
+    font-weight: 600;
+}
