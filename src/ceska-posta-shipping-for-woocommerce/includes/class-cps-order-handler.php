@@ -75,12 +75,12 @@ class CPS_Order_Handler {
             'ajax_url' => admin_url( 'admin-ajax.php' ),
             'nonce'    => wp_create_nonce( 'cps_nonce' ),
             'strings'  => array(
-                'submitting'  => __( 'Submitting...', 'ceska-posta-shipping' ),
-                'checking'    => __( 'Checking...', 'ceska-posta-shipping' ),
-                'printing'    => __( 'Generating label...', 'ceska-posta-shipping' ),
-                'success'     => __( 'Success!', 'ceska-posta-shipping' ),
-                'error'       => __( 'Error', 'ceska-posta-shipping' ),
-                'confirm'     => __( 'Submit this order to Česká Pošta?', 'ceska-posta-shipping' ),
+                'submitting'  => __( 'Submitting...', 'ceska-posta-shipping-for-woocommerce' ),
+                'checking'    => __( 'Checking...', 'ceska-posta-shipping-for-woocommerce' ),
+                'printing'    => __( 'Generating label...', 'ceska-posta-shipping-for-woocommerce' ),
+                'success'     => __( 'Success!', 'ceska-posta-shipping-for-woocommerce' ),
+                'error'       => __( 'Error', 'ceska-posta-shipping-for-woocommerce' ),
+                'confirm'     => __( 'Submit this order to Česká Pošta?', 'ceska-posta-shipping-for-woocommerce' ),
             ),
         ) );
     }
@@ -90,7 +90,7 @@ class CPS_Order_Handler {
         foreach ( $screens as $screen ) {
             add_meta_box(
                 'cps_shipping_metabox',
-                __( 'Česká Pošta Shipping', 'ceska-posta-shipping' ),
+                __( 'Česká Pošta Shipping', 'ceska-posta-shipping-for-woocommerce' ),
                 array( $this, 'render_metabox' ),
                 $screen,
                 'side',
@@ -108,24 +108,25 @@ class CPS_Order_Handler {
 
         $order = wc_get_order( $order_id );
         if ( ! $order ) {
-            echo '<p>' . esc_html__( 'Order not found.', 'ceska-posta-shipping' ) . '</p>';
+            echo '<p>' . esc_html__( 'Order not found.', 'ceska-posta-shipping-for-woocommerce' ) . '</p>';
             return;
         }
 
         $api = new CPS_API_Client();
         if ( ! $api->is_configured() ) {
             echo '<p style="color:red;">' .
-                esc_html__( 'Please configure API credentials in ', 'ceska-posta-shipping' ) .
+                esc_html__( 'Please configure API credentials in ', 'ceska-posta-shipping-for-woocommerce' ) .
                 '<a href="' . esc_url( admin_url( 'admin.php?page=cps-settings' ) ) . '">' .
-                esc_html__( 'Settings', 'ceska-posta-shipping' ) . '</a></p>';
+                esc_html__( 'Settings', 'ceska-posta-shipping-for-woocommerce' ) . '</a></p>';
             return;
         }
 
         global $wpdb;
         $table_name = $wpdb->prefix . 'cps_shipments';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $shipment = $wpdb->get_row(
-            $wpdb->prepare( "SELECT * FROM $table_name WHERE order_id = %d ORDER BY id DESC LIMIT 1", $order_id )
-        );
+            $wpdb->prepare( "SELECT * FROM %i WHERE order_id = %d ORDER BY id DESC LIMIT 1", $table_name, $order_id )
+        ); 
 
         $prefix = get_option( 'cps_prefix_parcel', 'DR' );
         ?>
@@ -133,29 +134,29 @@ class CPS_Order_Handler {
             <?php if ( $shipment ) : ?>
                 <div class="cps-shipment-info">
                     <p>
-                        <strong><?php esc_html_e( 'Parcel Code:', 'ceska-posta-shipping' ); ?></strong><br>
-                        <code><?php echo esc_html( $shipment->parcel_code ?: __( '(pending)', 'ceska-posta-shipping' ) ); ?></code>
+                        <strong><?php esc_html_e( 'Parcel Code:', 'ceska-posta-shipping-for-woocommerce' ); ?></strong><br>
+                        <code><?php echo esc_html( $shipment->parcel_code ?: __( '(pending)', 'ceska-posta-shipping-for-woocommerce' ) ); ?></code>
                     </p>
                     <p>
-                        <strong><?php esc_html_e( 'Status:', 'ceska-posta-shipping' ); ?></strong>
+                        <strong><?php esc_html_e( 'Status:', 'ceska-posta-shipping-for-woocommerce' ); ?></strong>
                         <span class="cps-status cps-status-<?php echo esc_attr( $shipment->status ); ?>">
                             <?php echo esc_html( ucfirst( $shipment->status ) ); ?>
                         </span>
                     </p>
                     <p>
-                        <strong><?php esc_html_e( 'Submitted:', 'ceska-posta-shipping' ); ?></strong>
+                        <strong><?php esc_html_e( 'Submitted:', 'ceska-posta-shipping-for-woocommerce' ); ?></strong>
                         <?php echo esc_html( $shipment->created_at ); ?>
                     </p>
 
                     <div class="cps-actions">
                         <button type="button" class="button cps-check-status" data-order-id="<?php echo esc_attr( $order_id ); ?>">
-                            <?php esc_html_e( 'Refresh Status', 'ceska-posta-shipping' ); ?>
+                            <?php esc_html_e( 'Refresh Status', 'ceska-posta-shipping-for-woocommerce' ); ?>
                         </button>
                         <button type="button" class="button button-primary cps-print-label" data-order-id="<?php echo esc_attr( $order_id ); ?>">
-                            <?php esc_html_e( 'Print Label', 'ceska-posta-shipping' ); ?>
+                            <?php esc_html_e( 'Print Label', 'ceska-posta-shipping-for-woocommerce' ); ?>
                         </button>
                         <button type="button" class="button cps-reset-shipment" data-order-id="<?php echo esc_attr( $order_id ); ?>" style="color:#a00;">
-                            <?php esc_html_e( 'Reset', 'ceska-posta-shipping' ); ?>
+                            <?php esc_html_e( 'Reset', 'ceska-posta-shipping-for-woocommerce' ); ?>
                         </button>
                     </div>
                     <div class="cps-status-detail" id="cps-status-detail-<?php echo esc_attr( $order_id ); ?>"></div>
@@ -164,7 +165,7 @@ class CPS_Order_Handler {
                 <div class="cps-submit-form">
                     <p>
                         <label for="cps-prefix-<?php echo esc_attr( $order_id ); ?>">
-                            <?php esc_html_e( 'Parcel Type:', 'ceska-posta-shipping' ); ?>
+                            <?php esc_html_e( 'Parcel Type:', 'ceska-posta-shipping-for-woocommerce' ); ?>
                         </label>
                         <select id="cps-prefix-<?php echo esc_attr( $order_id ); ?>" class="cps-prefix-select">
                             <option value="DR" <?php selected( $prefix, 'DR' ); ?>>DR - Balík Do ruky</option>
@@ -177,7 +178,7 @@ class CPS_Order_Handler {
                     </p>
                     <p>
                         <label for="cps-weight-<?php echo esc_attr( $order_id ); ?>">
-                            <?php esc_html_e( 'Weight (kg):', 'ceska-posta-shipping' ); ?>
+                            <?php esc_html_e( 'Weight (kg):', 'ceska-posta-shipping-for-woocommerce' ); ?>
                         </label>
                         <input type="text" id="cps-weight-<?php echo esc_attr( $order_id ); ?>"
                                class="cps-weight-input" value="<?php echo esc_attr( $order->get_meta( '_cps_weight' ) ?: '1' ); ?>"
@@ -186,7 +187,7 @@ class CPS_Order_Handler {
                     <?php if ( $order->get_payment_method() === 'cod' ) : ?>
                     <p>
                         <label for="cps-cod-<?php echo esc_attr( $order_id ); ?>">
-                            <?php esc_html_e( 'COD Amount:', 'ceska-posta-shipping' ); ?>
+                            <?php esc_html_e( 'COD Amount:', 'ceska-posta-shipping-for-woocommerce' ); ?>
                         </label>
                         <input type="text" id="cps-cod-<?php echo esc_attr( $order_id ); ?>"
                                class="cps-cod-input" value="<?php echo esc_attr( $order->get_total() ); ?>"
@@ -196,7 +197,7 @@ class CPS_Order_Handler {
                     <?php endif; ?>
 
                     <button type="button" class="button button-primary cps-submit-parcel" data-order-id="<?php echo esc_attr( $order_id ); ?>">
-                        <?php esc_html_e( 'Submit to Česká Pošta', 'ceska-posta-shipping' ); ?>
+                        <?php esc_html_e( 'Submit to Česká Pošta', 'ceska-posta-shipping-for-woocommerce' ); ?>
                     </button>
                     <div class="cps-submit-result" id="cps-result-<?php echo esc_attr( $order_id ); ?>"></div>
                 </div>
@@ -209,21 +210,21 @@ class CPS_Order_Handler {
         check_ajax_referer( 'cps_nonce', '_wpnonce' );
 
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_send_json_error( __( 'Permission denied.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Permission denied.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
-        $prefix   = isset( $_POST['prefix'] ) ? sanitize_text_field( $_POST['prefix'] ) : 'DR';
-        $weight   = isset( $_POST['weight'] ) ? sanitize_text_field( $_POST['weight'] ) : '1';
+        $prefix   = isset( $_POST['prefix'] ) ? sanitize_text_field( wp_unslash( $_POST['prefix'] ?? '' ) ) : 'DR';
+        $weight   = isset( $_POST['weight'] ) ? sanitize_text_field( wp_unslash( $_POST['weight'] ?? '' ) ) : '1';
         $cod      = isset( $_POST['cod'] ) ? floatval( $_POST['cod'] ) : 0;
 
         if ( ! $order_id ) {
-            wp_send_json_error( __( 'Invalid order ID.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Invalid order ID.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $order = wc_get_order( $order_id );
         if ( ! $order ) {
-            wp_send_json_error( __( 'Order not found.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Order not found.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $api = new CPS_API_Client();
@@ -240,7 +241,7 @@ class CPS_Order_Handler {
                     }
                 }
             }
-            wp_send_json_error( __( 'API Error: ', 'ceska-posta-shipping' ) . $error_msg );
+            wp_send_json_error( __( 'API Error: ', 'ceska-posta-shipping-for-woocommerce' ) . $error_msg );
         }
 
         $data = $response['data'];
@@ -249,7 +250,7 @@ class CPS_Order_Handler {
             $resp_code = (int) $data['responseHeader']['resultHeader']['responseCode'];
             $resp_text = isset( $data['responseHeader']['resultHeader']['responseText'] ) ? $data['responseHeader']['resultHeader']['responseText'] : '';
             if ( $resp_code !== 1 ) {
-                wp_send_json_error( __( 'API Error: ', 'ceska-posta-shipping' ) . $resp_text . ' (code: ' . $resp_code . ')' );
+                wp_send_json_error( __( 'API Error: ', 'ceska-posta-shipping-for-woocommerce' ) . $resp_text . ' (code: ' . $resp_code . ')' );
             }
         }
 
@@ -272,6 +273,7 @@ class CPS_Order_Handler {
 
         global $wpdb;
         $table_name = $wpdb->prefix . 'cps_shipments';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->insert( $table_name, array(
             'order_id'           => $order_id,
             'parcel_code'        => $parcel_code,
@@ -283,14 +285,15 @@ class CPS_Order_Handler {
         $order->update_meta_data( '_cps_parcel_code', $parcel_code );
         $order->update_meta_data( '_cps_status', $status );
         $order->save();
-
-        $order->add_order_note( sprintf( __( 'Česká Pošta: Parcel submitted. Code: %s', 'ceska-posta-shipping' ), $parcel_code ) );
+        // translators: %s: Success message returned from the API.
+        $order->add_order_note( sprintf( __( 'Česká Pošta: Parcel submitted. Code: %s', 'ceska-posta-shipping-for-woocommerce' ), $parcel_code ) );
 
         wp_send_json_success( array(
             'parcel_code' => $parcel_code,
             'status'      => $status,
             'has_label'   => ! empty( $label_data ),
-            'message'     => sprintf( __( 'Parcel submitted successfully. Code: %s', 'ceska-posta-shipping' ), $parcel_code ),
+            // translators: %s: Success message returned from the API.
+            'message'     => sprintf( __( 'Parcel submitted successfully. Code: %s', 'ceska-posta-shipping-for-woocommerce' ), $parcel_code ),
         ) );
     }
 
@@ -428,22 +431,23 @@ class CPS_Order_Handler {
         check_ajax_referer( 'cps_nonce', '_wpnonce' );
 
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_send_json_error( __( 'Permission denied.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Permission denied.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
         if ( ! $order_id ) {
-            wp_send_json_error( __( 'Invalid order ID.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Invalid order ID.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         global $wpdb;
         $table_name = $wpdb->prefix . 'cps_shipments';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $shipment = $wpdb->get_row(
-            $wpdb->prepare( "SELECT * FROM $table_name WHERE order_id = %d ORDER BY id DESC LIMIT 1", $order_id )
+            $wpdb->prepare( "SELECT * FROM %i WHERE order_id = %d ORDER BY id DESC LIMIT 1", $table_name, $order_id )
         );
 
         if ( ! $shipment || empty( $shipment->parcel_code ) ) {
-            wp_send_json_error( __( 'Parcel code not available.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Parcel code not available.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $api      = new CPS_API_Client();
@@ -454,7 +458,7 @@ class CPS_Order_Handler {
         }
 
         if ( ! $response['success'] ) {
-            wp_send_json_error( __( 'Could not retrieve status.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Could not retrieve status.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $data = $response['data'];
@@ -478,7 +482,7 @@ class CPS_Order_Handler {
         if ( ! empty( $statuses ) ) {
             $latest_status = end( $statuses );
             $status_text   = $latest_status['text'];
-
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->update(
                 $table_name,
                 array( 'status' => sanitize_text_field( $status_text ) ),
@@ -505,22 +509,23 @@ class CPS_Order_Handler {
         check_ajax_referer( 'cps_nonce', '_wpnonce' );
 
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_send_json_error( __( 'Permission denied.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Permission denied.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
         if ( ! $order_id ) {
-            wp_send_json_error( __( 'Invalid order ID.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Invalid order ID.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         global $wpdb;
         $table_name = $wpdb->prefix . 'cps_shipments';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $shipment = $wpdb->get_row(
-            $wpdb->prepare( "SELECT * FROM $table_name WHERE order_id = %d ORDER BY id DESC LIMIT 1", $order_id )
+            $wpdb->prepare( "SELECT * FROM %i WHERE order_id = %d ORDER BY id DESC LIMIT 1", $table_name, $order_id )
         );
 
         if ( ! $shipment || empty( $shipment->parcel_code ) ) {
-            wp_send_json_error( __( 'Parcel code not available.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Parcel code not available.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         if ( ! empty( $shipment->label_data ) ) {
@@ -534,13 +539,14 @@ class CPS_Order_Handler {
         $response = $api->get_parcel_printing( $customer_id, array( $shipment->parcel_code ), $id_form );
 
         if ( ! $response['success'] ) {
-            wp_send_json_error( __( 'Could not retrieve label.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Could not retrieve label.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $data = $response['data'];
         $pdf_base64 = isset( $data['printingDataResult'] ) ? $data['printingDataResult'] : '';
 
         if ( ! empty( $pdf_base64 ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->update(
                 $table_name,
                 array( 'label_data' => $pdf_base64 ),
@@ -557,16 +563,17 @@ class CPS_Order_Handler {
         check_ajax_referer( 'cps_nonce', '_wpnonce' );
 
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_send_json_error( __( 'Permission denied.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Permission denied.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
         if ( ! $order_id ) {
-            wp_send_json_error( __( 'Invalid order ID.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Invalid order ID.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         global $wpdb;
         $table_name = $wpdb->prefix . 'cps_shipments';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->delete( $table_name, array( 'order_id' => $order_id ), array( '%d' ) );
 
         $order = wc_get_order( $order_id );
@@ -574,14 +581,14 @@ class CPS_Order_Handler {
             $order->delete_meta_data( '_cps_parcel_code' );
             $order->delete_meta_data( '_cps_status' );
             $order->save();
-            $order->add_order_note( __( 'Česká Pošta: Shipment record reset by admin.', 'ceska-posta-shipping' ) );
+            $order->add_order_note( __( 'Česká Pošta: Shipment record reset by admin.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
-        wp_send_json_success( __( 'Shipment record deleted.', 'ceska-posta-shipping' ) );
+        wp_send_json_success( __( 'Shipment record deleted.', 'ceska-posta-shipping-for-woocommerce' ) );
     }
 
     public function add_bulk_actions( $actions ) {
-        $actions['cps_submit_parcels'] = __( 'Submit to Česká Pošta', 'ceska-posta-shipping' );
+        $actions['cps_submit_parcels'] = __( 'Submit to Česká Pošta', 'ceska-posta-shipping-for-woocommerce' );
         return $actions;
     }
 
@@ -636,6 +643,7 @@ class CPS_Order_Handler {
                 }
 
                 if ( ! empty( $parcel_code ) ) {
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                     $wpdb->insert( $table_name, array(
                         'order_id'           => $order_id,
                         'parcel_code'        => $parcel_code,
@@ -647,7 +655,8 @@ class CPS_Order_Handler {
                     $order->update_meta_data( '_cps_parcel_code', $parcel_code );
                     $order->update_meta_data( '_cps_status', 'submitted' );
                     $order->save();
-                    $order->add_order_note( sprintf( __( 'Česká Pošta: Bulk batch shipment submitted. Code: %s', 'ceska-posta-shipping' ), $parcel_code ) );
+                    // translators: %s: Success message returned from the API.
+                    $order->add_order_note( sprintf( __( 'Česká Pošta: Bulk batch shipment submitted. Code: %s', 'ceska-posta-shipping-for-woocommerce' ), $parcel_code ) );
                     $submitted++;
                 }
             }

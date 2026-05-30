@@ -50,7 +50,7 @@ class CPS_Checkout {
             array(
                 'pickerOrigin'   => 'https://b2c.cpost.cz',
                 'methodId'       => 'cps_balikovna',
-                'labelSelected'  => __( 'Vybrané výdejní místo:', 'ceska-posta-shipping' ),
+                'labelSelected'  => __( 'Vybrané výdejní místo:', 'ceska-posta-shipping-for-woocommerce' ),
                 'requiredFields' => array( 'id', 'name', 'address', 'municipality_name', 'zip' ),
             )
         );
@@ -61,7 +61,7 @@ class CPS_Checkout {
         wp_nonce_field( 'cps_balikovna_checkout', 'cps_balikovna_nonce' );
         ?>
         <div id="cps_balikovna_container" style="display:none; margin: 20px 0; padding: 15px; border: 2px solid #ddd; background: #fdfdfd; border-radius: 4px;">
-            <h3 style="margin-top:0;"><?php esc_html_e( 'Vyberte pobočku Balíkovny', 'ceska-posta-shipping' ); ?></h3>
+            <h3 style="margin-top:0;"><?php esc_html_e( 'Vyberte pobočku Balíkovny', 'ceska-posta-shipping-for-woocommerce' ); ?></h3>
             <iframe id="cps_balikovna_iframe"
                     src="https://b2c.cpost.cz/locations/?type=BALIKOVNY"
                     style="width:100%; height:550px; border:1px solid #ccc; background: #fff;"
@@ -97,13 +97,15 @@ class CPS_Checkout {
             return;
         }
 
+        $nonce = sanitize_text_field( wp_unslash( $_POST['cps_balikovna_nonce'] ?? '' ) );
+
         if (
-            empty( wc_clean( $_POST['cps_balikovna_point_id'] ?? '' ) ) ||
-            empty( $_POST['cps_balikovna_nonce'] ) ||
-            ! wp_verify_nonce( $_POST['cps_balikovna_nonce'], 'cps_balikovna_checkout' )
+            empty( sanitize_text_field( wp_unslash( $_POST['cps_balikovna_point_id'] ?? '' ) ) ) ||
+            empty( $nonce ) ||
+            ! wp_verify_nonce( $nonce, 'cps_balikovna_checkout' )
         ) {
             wc_add_notice(
-                __( 'Prosím, vyberte si pobočku Balíkovny ze zobrazené mapy.', 'ceska-posta-shipping' ),
+                __( 'Prosím, vyberte si pobočku Balíkovny ze zobrazené mapy.', 'ceska-posta-shipping-for-woocommerce' ),
                 'error'
             );
         }
@@ -114,8 +116,13 @@ class CPS_Checkout {
      * tables introduced in WooCommerce 7.1.
      */
     public function save_balikovna_meta( $order, $data ) {
+        $nonce = sanitize_text_field( wp_unslash( $_POST['cps_balikovna_nonce'] ?? '' ) );
+        if ( ! wp_verify_nonce( $nonce, 'cps_balikovna_checkout' ) ) {
+            return;
+        }
+        
         if ( ! empty( $_POST['cps_balikovna_point_id'] ) ) {
-            $point_id = sanitize_text_field( $_POST['cps_balikovna_point_id'] );
+            $point_id = sanitize_text_field( wp_unslash( $_POST['cps_balikovna_point_id'] ?? '' ) );
             $order->update_meta_data( '_balikovna_point', $point_id );
         }
     }
@@ -127,7 +134,7 @@ class CPS_Checkout {
         $point = $order->get_meta( '_balikovna_point' );
         if ( $point ) {
             echo '<p style="border-top:1px dashed #ccc; padding-top:10px;"><strong>' .
-                 esc_html__( 'Kód vybrané Balíkovny:', 'ceska-posta-shipping' ) .
+                 esc_html__( 'Kód vybrané Balíkovny:', 'ceska-posta-shipping-for-woocommerce' ) .
                  '</strong> <mark>' . esc_html( $point ) . '</mark></p>';
         }
     }

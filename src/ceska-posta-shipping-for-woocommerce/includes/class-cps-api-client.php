@@ -47,7 +47,8 @@ class CPS_API_Client {
         if ( ! $response['success'] && isset( $response['error'] ) ) {
             return array(
                 'success' => false,
-                'message' => sprintf( __( 'HTTP Request Error: %s', 'ceska-posta-shipping' ), $response['error'] )
+                // translators: %s: Error message returned from the API.
+                'message' => sprintf( __( 'HTTP Request Error: %s', 'ceska-posta-shipping-for-woocommerce' ), $response['error'] )
             );
         }
 
@@ -58,7 +59,7 @@ class CPS_API_Client {
             if ( $code === 401 || $code === 403 ) {
                 return array(
                     'success' => false,
-                    'message' => __( 'Authentication failed. Please double-check your API Token and Secret Key.', 'ceska-posta-shipping' )
+                    'message' => __( 'Authentication failed. Please double-check your API Token and Secret Key.', 'ceska-posta-shipping-for-woocommerce' )
                 );
             }
             
@@ -68,7 +69,8 @@ class CPS_API_Client {
             return array(
                 'success' => true,
                 'message' => sprintf( 
-                    __( 'Connection successful! Authenticated with the %s environment.', 'ceska-posta-shipping' ), 
+                    // translators: %s: Success message returned from the API.
+                    __( 'Connection successful! Authenticated with the %s environment.', 'ceska-posta-shipping-for-woocommerce' ), 
                     ucfirst( $environment ) 
                 )
             );
@@ -76,7 +78,7 @@ class CPS_API_Client {
         
         return array(
             'success' => false,
-            'message' => __( 'Unknown connection error occurred.', 'ceska-posta-shipping' )
+            'message' => __( 'Unknown connection error occurred.', 'ceska-posta-shipping-for-woocommerce' )
         );
     }
     
@@ -131,9 +133,12 @@ class CPS_API_Client {
 
         // Debug logging 
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-            error_log( 'CPS API Request: ' . $method . ' ' . $url );
-            error_log( 'CPS API Body: ' . ( $json_body ?: '(none)' ) );
-            error_log( 'CPS API Content-SHA256: ' . ( isset( $headers['Authorization-Content-SHA256'] ) ? $headers['Authorization-Content-SHA256'] : '(none)' ) );
+            $logger = wc_get_logger();
+            $context = array( 'source' => 'ceska-posta-shipping' );
+
+            $logger->debug( 'CPS API Request: ' . $method . ' ' . $url, $context );
+            $logger->debug( 'CPS API Body: ' . ( $json_body ?: '(none)' ), $context );
+            $logger->debug( 'CPS API Content-SHA256: ' . ( isset( $headers['Authorization-Content-SHA256'] ) ? $headers['Authorization-Content-SHA256'] : '(none)' ), $context );
         }
 
         $response = wp_remote_request( $url, $args );

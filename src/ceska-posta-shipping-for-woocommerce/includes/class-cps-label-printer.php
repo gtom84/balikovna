@@ -33,22 +33,23 @@ class CPS_Label_Printer {
 
         $order_id = absint( $_GET['cps_download_label'] );
 
-        if ( ! wp_verify_nonce( isset( $_GET['_wpnonce'] ) ? sanitize_text_field( $_GET['_wpnonce'] ) : '', 'cps_download_label_' . $order_id ) ) {
-            wp_die( esc_html__( 'Security check failed.', 'ceska-posta-shipping' ) );
+        if ( ! wp_verify_nonce( isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ) : '', 'cps_download_label_' . $order_id ) ) {
+            wp_die( esc_html__( 'Security check failed.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_die( esc_html__( 'Permission denied.', 'ceska-posta-shipping' ) );
+            wp_die( esc_html__( 'Permission denied.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         global $wpdb;
         $table_name = $wpdb->prefix . 'cps_shipments';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $shipment = $wpdb->get_row(
-            $wpdb->prepare( "SELECT * FROM $table_name WHERE order_id = %d ORDER BY id DESC LIMIT 1", $order_id )
-        );
+            $wpdb->prepare( "SELECT * FROM %i WHERE order_id = %d ORDER BY id DESC LIMIT 1", $table_name, $order_id )
+        ); 
 
         if ( ! $shipment ) {
-            wp_die( esc_html__( 'Shipment not found.', 'ceska-posta-shipping' ) );
+            wp_die( esc_html__( 'Shipment not found.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $pdf_data = '';
@@ -67,7 +68,7 @@ class CPS_Label_Printer {
             if ( $response['success'] && isset( $response['data']['printingDataResult'] ) ) {
                 $pdf_base64 = $response['data']['printingDataResult'];
 
-                // Cache it
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                 $wpdb->update(
                     $table_name,
                     array( 'label_data' => $pdf_base64 ),
@@ -82,7 +83,7 @@ class CPS_Label_Printer {
         }
 
         if ( empty( $pdf_data ) ) {
-            wp_die( esc_html__( 'Label data not available.', 'ceska-posta-shipping' ) );
+            wp_die( esc_html__( 'Label data not available.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         $filename = 'ceska-posta-label-' . $shipment->parcel_code . '.pdf';

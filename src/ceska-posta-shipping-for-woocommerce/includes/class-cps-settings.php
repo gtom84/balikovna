@@ -27,8 +27,8 @@ class CPS_Settings {
     public function add_menu_page() {
         add_submenu_page(
             'woocommerce',
-            __( 'Česká Pošta Shipping', 'ceska-posta-shipping' ),
-            __( 'Česká Pošta', 'ceska-posta-shipping' ),
+            __( 'Česká Pošta Shipping', 'ceska-posta-shipping-for-woocommerce' ),
+            __( 'Česká Pošta', 'ceska-posta-shipping-for-woocommerce' ),
             'manage_woocommerce',
             'cps-settings',
             array( $this, 'render_settings_page' )
@@ -44,7 +44,7 @@ class CPS_Settings {
 
         // Ensure the user has the right permissions
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_send_json_error( __( 'Unauthorized action.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Unauthorized action.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         // Initialize the client
@@ -52,7 +52,7 @@ class CPS_Settings {
 
         // Check if the user has actually saved their credentials
         if ( ! $client->is_configured() ) {
-            wp_send_json_error( __( 'Please enter and save your API Token and Secret Key before testing.', 'ceska-posta-shipping' ) );
+            wp_send_json_error( __( 'Please enter and save your API Token and Secret Key before testing.', 'ceska-posta-shipping-for-woocommerce' ) );
         }
 
         // Attempt the connection test
@@ -70,44 +70,44 @@ class CPS_Settings {
         // API Settings
         add_settings_section(
             'cps_api_section',
-            __( 'API Configuration', 'ceska-posta-shipping' ),
+            __( 'API Configuration', 'ceska-posta-shipping-for-woocommerce' ),
             function() {
-                echo '<p>' . esc_html__( 'Enter your Česká Pošta B2B API credentials. These are generated in the POL User application.', 'ceska-posta-shipping' ) . '</p>';
+                echo '<p>' . esc_html__( 'Enter your Česká Pošta B2B API credentials. These are generated in the POL User application.', 'ceska-posta-shipping-for-woocommerce' ) . '</p>';
             },
             'cps-settings'
         );
 
         $fields = array(
             'cps_environment'   => array(
-                'label' => __( 'Environment', 'ceska-posta-shipping' ),
+                'label' => __( 'Environment', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'select',
                 'options' => array(
-                    'test'       => __( 'Test (b2b-test.postaonline.cz)', 'ceska-posta-shipping' ),
-                    'production' => __( 'Production (b2b.postaonline.cz)', 'ceska-posta-shipping' ),
+                    'test'       => __( 'Test (b2b-test.postaonline.cz)', 'ceska-posta-shipping-for-woocommerce' ),
+                    'production' => __( 'Production (b2b.postaonline.cz)', 'ceska-posta-shipping-for-woocommerce' ),
                 ),
             ),
             'cps_api_token'     => array(
-                'label' => __( 'API Token', 'ceska-posta-shipping' ),
+                'label' => __( 'API Token', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'text',
             ),
             'cps_secret_key'    => array(
-                'label' => __( 'Secret Key (Base64)', 'ceska-posta-shipping' ),
+                'label' => __( 'Secret Key (Base64)', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'password',
             ),
             'cps_id_contract'   => array(
-                'label' => __( 'ID Contract (CČK)', 'ceska-posta-shipping' ),
+                'label' => __( 'ID Contract (CČK)', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'text',
             ),
             'cps_customer_id'   => array(
-                'label' => __( 'Customer ID (Technologické číslo)', 'ceska-posta-shipping' ),
+                'label' => __( 'Customer ID (Technologické číslo)', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'text',
             ),
             'cps_post_code'     => array(
-                'label' => __( 'Post Office Code (PSČ podací pošty)', 'ceska-posta-shipping' ),
+                'label' => __( 'Post Office Code (PSČ podací pošty)', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'text',
             ),
             'cps_prefix_parcel' => array(
-                'label' => __( 'Default Parcel Type Prefix', 'ceska-posta-shipping' ),
+                'label' => __( 'Default Parcel Type Prefix', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'select',
                 'options' => array(
                     'DR' => 'DR - Balík Do ruky',
@@ -115,11 +115,11 @@ class CPS_Settings {
                 ),
             ),
             'cps_location_number' => array(
-                'label' => __( 'Location Number (Číslo podacího místa)', 'ceska-posta-shipping' ),
+                'label' => __( 'Location Number (Číslo podacího místa)', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'text',
             ),
             'cps_id_form'       => array(
-                'label' => __( 'Label Format (idForm)', 'ceska-posta-shipping' ),
+                'label' => __( 'Label Format (idForm)', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'select',
                 'options' => array(
                     '101' => '101 - Harmonized label (standalone)',
@@ -133,7 +133,7 @@ class CPS_Settings {
                 ),
             ),
             'cps_dev_mode'      => array(
-                'label' => __( 'Dev Mode (show full API request/response)', 'ceska-posta-shipping' ),
+                'label' => __( 'Dev Mode (show full API request/response)', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'  => 'checkbox',
             ),
         );
@@ -141,46 +141,46 @@ class CPS_Settings {
         // Sender settings
         add_settings_section(
             'cps_sender_section',
-            __( 'Sender Information', 'ceska-posta-shipping' ),
+            __( 'Sender Information', 'ceska-posta-shipping-for-woocommerce' ),
             function() {
-                echo '<p>' . esc_html__( 'Default sender details for shipping labels.', 'ceska-posta-shipping' ) . '</p>';
+                echo '<p>' . esc_html__( 'Default sender details for shipping labels.', 'ceska-posta-shipping-for-woocommerce' ) . '</p>';
             },
             'cps-settings'
         );
 
         $sender_fields = array(
             'cps_sender_name'    => array(
-                'label'   => __( 'Company/Sender Name', 'ceska-posta-shipping' ),
+                'label'   => __( 'Company/Sender Name', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'    => 'text',
                 'section' => 'cps_sender_section',
             ),
             'cps_sender_street'  => array(
-                'label'   => __( 'Street', 'ceska-posta-shipping' ),
+                'label'   => __( 'Street', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'    => 'text',
                 'section' => 'cps_sender_section',
             ),
             'cps_sender_house'   => array(
-                'label'   => __( 'House Number', 'ceska-posta-shipping' ),
+                'label'   => __( 'House Number', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'    => 'text',
                 'section' => 'cps_sender_section',
             ),
             'cps_sender_city'    => array(
-                'label'   => __( 'City', 'ceska-posta-shipping' ),
+                'label'   => __( 'City', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'    => 'text',
                 'section' => 'cps_sender_section',
             ),
             'cps_sender_zip'     => array(
-                'label'   => __( 'ZIP Code', 'ceska-posta-shipping' ),
+                'label'   => __( 'ZIP Code', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'    => 'text',
                 'section' => 'cps_sender_section',
             ),
             'cps_sender_phone'   => array(
-                'label'   => __( 'Phone', 'ceska-posta-shipping' ),
+                'label'   => __( 'Phone', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'    => 'text',
                 'section' => 'cps_sender_section',
             ),
             'cps_sender_email'   => array(
-                'label'   => __( 'Email', 'ceska-posta-shipping' ),
+                'label'   => __( 'Email', 'ceska-posta-shipping-for-woocommerce' ),
                 'type'    => 'text',
                 'section' => 'cps_sender_section',
             ),
@@ -239,7 +239,7 @@ class CPS_Settings {
         }
         ?>
         <div class="wrap">
-            <h1><?php echo esc_html__( 'Česká Pošta Shipping Settings', 'ceska-posta-shipping' ); ?></h1>
+            <h1><?php echo esc_html__( 'Česká Pošta Shipping Settings', 'ceska-posta-shipping-for-woocommerce' ); ?></h1>
             <form method="post" action="options.php">
                 <?php
                 settings_fields( 'cps_settings_group' );
@@ -249,10 +249,10 @@ class CPS_Settings {
             </form>
 
             <hr>
-            <h2><?php echo esc_html__( 'Test Connection', 'ceska-posta-shipping' ); ?></h2>
+            <h2><?php echo esc_html__( 'Test Connection', 'ceska-posta-shipping-for-woocommerce' ); ?></h2>
             <p>
                 <button type="button" class="button" id="cps-test-connection">
-                    <?php echo esc_html__( 'Test API Connection', 'ceska-posta-shipping' ); ?>
+                    <?php echo esc_html__( 'Test API Connection', 'ceska-posta-shipping-for-woocommerce' ); ?>
                 </button>
                 <span id="cps-test-result"></span>
             </p>
@@ -264,7 +264,7 @@ class CPS_Settings {
                 var $btn = $(this);
                 var $result = $('#cps-test-result');
                 $btn.prop('disabled', true);
-                $result.text('<?php echo esc_js( __( 'Testing...', 'ceska-posta-shipping' ) ); ?>');
+                $result.text('<?php echo esc_js( __( 'Testing...', 'ceska-posta-shipping-for-woocommerce' ) ); ?>');
 
                 $.post(ajaxurl, {
                     action: 'cps_test_connection',

@@ -1,13 +1,14 @@
 === Česká Pošta Shipping for WooCommerce ===
 Contributors: gtom
 Tags: woocommerce, shipping, ceska-posta, czech-post, balikovna
-Requires at least: 5.8
+Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
 WC requires at least: 5.0
 WC tested up to: 10.8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Integrate your WooCommerce store with Česká Pošta B2B API for parcel submission, tracking, and label printing.
 

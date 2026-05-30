@@ -5,9 +5,11 @@
  * Description: WooCommerce integration with Česká Pošta B2B API - submit parcels, track shipments, print shipping labels, and select pick-up points.
  * Version: 1.1.0
  * Author: gtom
- * Text Domain: ceska-posta-shipping
+ * Text Domain: ceska-posta-shipping-for-woocommerce
  * Domain Path: /languages
- * Requires at least: 5.8
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Requires at least: 6.2
  * Requires PHP: 7.4
  * WC requires at least: 5.3
  * WC tested up to: 10.8.1
@@ -29,7 +31,7 @@ function cps_check_woocommerce() {
     if ( ! class_exists( 'WooCommerce' ) ) {
         add_action( 'admin_notices', function() {
             echo '<div class="error"><p>' .
-                esc_html__( 'Česká Pošta Shipping requires WooCommerce to be installed and active.', 'ceska-posta-shipping' ) .
+                esc_html__( 'Česká Pošta Shipping requires WooCommerce to be installed and active.', 'ceska-posta-shipping-for-woocommerce' ) .
                 '</p></div>';
         });
         return false;
@@ -109,7 +111,7 @@ register_activation_hook( __FILE__, 'cps_activate' );
  */
 function cps_settings_link( $links ) {
     $settings_link = '<a href="' . esc_url( admin_url( 'admin.php?page=cps-settings' ) ) . '">' .
-        esc_html__( 'Settings', 'ceska-posta-shipping' ) . '</a>';
+        esc_html__( 'Settings', 'ceska-posta-shipping-for-woocommerce' ) . '</a>';
     array_unshift( $links, $settings_link );
     return $links;
 }
