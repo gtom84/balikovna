@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name: Česká Pošta Shipping for WooCommerce
+ * Plugin Name: Odbavení balíků pro Českou Poštu
  * Plugin URI: https://github.com/gtom84/balikovna
  * Description: WooCommerce integration with Česká Pošta B2B API - submit parcels, track shipments, print shipping labels, and select pick-up points.
  * Version: 1.1.0
  * Author: gtom
- * Text Domain: ceska-posta-shipping-for-woocommerce
+ * Text Domain: shipping-for-ceska-posta
  * Domain Path: /languages
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,25 +13,26 @@
  * Requires PHP: 7.4
  * WC requires at least: 5.3
  * WC tested up to: 10.8.1
+ * Requires Plugins: woocommerce
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'CPS_VERSION', '1.1.0' );
-define( 'CPS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'CPS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'CPS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+define( 'SFCP_VERSION', '1.1.0' );
+define( 'SFCP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'SFCP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'SFCP_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
 /**
  * Check if WooCommerce is active.
  */
-function cps_check_woocommerce() {
+function sfcp_check_woocommerce() {
     if ( ! class_exists( 'WooCommerce' ) ) {
         add_action( 'admin_notices', function() {
             echo '<div class="error"><p>' .
-                esc_html__( 'Česká Pošta Shipping requires WooCommerce to be installed and active.', 'ceska-posta-shipping-for-woocommerce' ) .
+                esc_html__( 'Česká Pošta Shipping requires WooCommerce to be installed and active.', 'shipping-for-ceska-posta' ) .
                 '</p></div>';
         });
         return false;
@@ -42,46 +43,46 @@ function cps_check_woocommerce() {
 /**
  * Initialize the plugin.
  */
-function cps_init() {
-    if ( ! cps_check_woocommerce() ) {
+function sfcp_init() {
+    if ( ! sfcp_check_woocommerce() ) {
         return;
     }
 
     // Core Backend files
-    require_once CPS_PLUGIN_DIR . 'includes/class-cps-api-client.php';
-    require_once CPS_PLUGIN_DIR . 'includes/class-cps-settings.php';
-    require_once CPS_PLUGIN_DIR . 'includes/class-cps-order-handler.php';
-    require_once CPS_PLUGIN_DIR . 'includes/class-cps-label-printer.php';
+    require_once SFCP_PLUGIN_DIR . 'includes/class-sfcp-api-client.php';
+    require_once SFCP_PLUGIN_DIR . 'includes/class-sfcp-settings.php';
+    require_once SFCP_PLUGIN_DIR . 'includes/class-sfcp-order-handler.php';
+    require_once SFCP_PLUGIN_DIR . 'includes/class-sfcp-label-printer.php';
 
     // New Frontend / Shipping Method integration files
-    require_once CPS_PLUGIN_DIR . 'includes/class-cps-shipping-method.php';
-    require_once CPS_PLUGIN_DIR . 'includes/class-cps-checkout.php';
+    require_once SFCP_PLUGIN_DIR . 'includes/class-sfcp-shipping-method.php';
+    require_once SFCP_PLUGIN_DIR . 'includes/class-sfcp-checkout.php';
 
-    CPS_Settings::instance();
-    CPS_Order_Handler::instance();
-    CPS_Label_Printer::instance();
-    CPS_Checkout::instance(); // Initialize checkout modifications
+    SFCP_Settings::instance();
+    SFCP_Order_Handler::instance();
+    SFCP_Label_Printer::instance();
+    SFCP_Checkout::instance(); // Initialize checkout modifications
 }
-add_action( 'plugins_loaded', 'cps_init' );
+add_action( 'plugins_loaded', 'sfcp_init' );
 
 /**
  * Register the Shipping Method into WooCommerce
  */
 add_action( 'woocommerce_shipping_init', function() {
-    require_once CPS_PLUGIN_DIR . 'includes/class-cps-shipping-method.php';
+    require_once SFCP_PLUGIN_DIR . 'includes/class-sfcp-shipping-method.php';
 } );
 
 add_filter( 'woocommerce_shipping_methods', function( $methods ) {
-    $methods['cps_balikovna'] = 'CPS_Shipping_Method';
+    $methods['sfcp_balikovna'] = 'SFCP_Shipping_Method';
     return $methods;
 } );
 
 /**
  * Activation hook.
  */
-function cps_activate() {
+function sfcp_activate() {
     global $wpdb;
-    $table_name = $wpdb->prefix . 'cps_shipments';
+    $table_name = $wpdb->prefix . 'sfcp_shipments';
     $charset_collate = $wpdb->get_charset_collate();
 
     $sql = "CREATE TABLE $table_name (
@@ -102,20 +103,20 @@ function cps_activate() {
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta( $sql );
 
-    add_option( 'cps_db_version', CPS_VERSION );
+    add_option( 'sfcp_db_version', SFCP_VERSION );
 }
-register_activation_hook( __FILE__, 'cps_activate' );
+register_activation_hook( __FILE__, 'sfcp_activate' );
 
 /**
  * Add settings link on plugins page.
  */
-function cps_settings_link( $links ) {
-    $settings_link = '<a href="' . esc_url( admin_url( 'admin.php?page=cps-settings' ) ) . '">' .
-        esc_html__( 'Settings', 'ceska-posta-shipping-for-woocommerce' ) . '</a>';
+function sfcp_settings_link( $links ) {
+    $settings_link = '<a href="' . esc_url( admin_url( 'admin.php?page=sfcp-settings' ) ) . '">' .
+        esc_html__( 'Settings', 'shipping-for-ceska-posta' ) . '</a>';
     array_unshift( $links, $settings_link );
     return $links;
 }
-add_filter( 'plugin_action_links_' . CPS_PLUGIN_BASENAME, 'cps_settings_link' );
+add_filter( 'plugin_action_links_' . SFCP_PLUGIN_BASENAME, 'sfcp_settings_link' );
 
 /**
  * Declare HPOS compatibility.

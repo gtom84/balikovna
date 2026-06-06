@@ -1,4 +1,4 @@
-// assets/js/cps-checkout.js
+// assets/js/sfcp-checkout.js
 (function ($) {
     'use strict';
 
@@ -13,16 +13,16 @@
     ];
 
     function getSavedCheckboxState() {
-        return $('body').data('cps-balikovna-checkbox-state');
+        return $('body').data('sfcp-balikovna-checkbox-state');
     }
 
     function setSavedCheckboxState(val) {
-        $('body').data('cps-balikovna-checkbox-state', val);
+        $('body').data('sfcp-balikovna-checkbox-state', val);
     }
 
     function isBalikovnaSelected() {
         var val = $('input[name^="shipping_method"]:checked').val();
-        return val && (val === cpsBalikovna.methodId || val.indexOf(cpsBalikovna.methodId + ':') === 0);
+        return val && (val === sfcpBalikovna.methodId || val.indexOf(sfcpBalikovna.methodId + ':') === 0);
     }
 
     function scheduleCheckoutUpdate() {
@@ -38,7 +38,7 @@
                 setSavedCheckboxState($('#ship-to-different-address-checkbox').is(':checked'));
             }
 
-            $('#cps_balikovna_container').show();
+            $('#sfcp_balikovna_container').show();
 
             if (!$('#ship-to-different-address-checkbox').is(':checked')) {
                 $('#ship-to-different-address-checkbox').prop('checked', true).trigger('change');
@@ -47,13 +47,13 @@
             // Lock the address fields so the user relies strictly on the widget data
             $(addressFields.join(', ')).each(function () {
                 $(this).prop('readonly', true);
-                $(this).closest('.form-row').addClass('cps-locked-field').css('opacity', '0.65');
+                $(this).closest('.form-row').addClass('sfcp-locked-field').css('opacity', '0.65');
             });
 
         } else {
-            $('#cps_balikovna_point_id').val('');
-            $('#cps_balikovna_selected').empty();
-            $('#cps_balikovna_container').hide();
+            $('#sfcp_balikovna_point_id').val('');
+            $('#sfcp_balikovna_selected').empty();
+            $('#sfcp_balikovna_container').hide();
 
             var saved = getSavedCheckboxState();
             if (saved !== undefined) {
@@ -66,7 +66,7 @@
             // Re-enable input capabilities if the customer reverts to standard shipping
             $(addressFields.join(', ')).each(function () {
                 $(this).prop('readonly', false);
-                $(this).closest('.form-row').removeClass('cps-locked-field').css('opacity', '1');
+                $(this).closest('.form-row').removeClass('sfcp-locked-field').css('opacity', '1');
             });
         }
     }
@@ -77,21 +77,21 @@
     handleBalikovnaVisibility();
 
     window.addEventListener('message', function (event) {
-        if (event.origin !== cpsBalikovna.pickerOrigin) return;
+        if (event.origin !== sfcpBalikovna.pickerOrigin) return;
         if (typeof event.data !== 'object' || event.data.message !== 'pickerResult') return;
 
         var point = event.data.point;
         if (!point) return;
 
-        var required = cpsBalikovna.requiredFields;
+        var required = sfcpBalikovna.requiredFields;
         for (var i = 0; i < required.length; i++) {
             if (point[required[i]] === undefined || point[required[i]] === null) {
-                console.warn('CPS Balikovna: missing expected field in picker result:', required[i]);
+                console.warn('SFCP Balikovna: missing expected field in picker result:', required[i]);
                 return;
             }
         }
 
-        var previous = $('#cps_balikovna_point_id').val();
+        var previous = $('#sfcp_balikovna_point_id').val();
 
         // These jQuery modifications bypass the HTML 'readonly' constraint perfectly
         $('#shipping_company').val('');
@@ -104,16 +104,16 @@
 
         var $feedback = $('<div>');
         $feedback
-            .append($('<strong>').text(cpsBalikovna.labelSelected))
+            .append($('<strong>').text(sfcpBalikovna.labelSelected))
             .append($('<br>'))
             .append(document.createTextNode(point.name))
             .append($('<br>'))
             .append(document.createTextNode(
                 point.address + ', ' + point.zip + ' ' + point.municipality_name
             ));
-        $('#cps_balikovna_selected').empty().append($feedback);
+        $('#sfcp_balikovna_selected').empty().append($feedback);
 
-        $('#cps_balikovna_point_id').val(point.id);
+        $('#sfcp_balikovna_point_id').val(point.id);
 
         if (previous !== point.id) {
             scheduleCheckoutUpdate();

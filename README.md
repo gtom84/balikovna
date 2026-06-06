@@ -1,4 +1,4 @@
-# Česká Pošta Shipping for WooCommerce
+# Odbavení balíků pro Českou Poštu pro WooCommerce
 
 > WooCommerce integration for Česká Pošta B2B API — ship, track, and print labels directly from your store.
 
@@ -6,7 +6,7 @@
 
 ## 🚀 Overview
 
-Česká Pošta Shipping for WooCommerce connects your WooCommerce store to the Česká Pošta B2B API (ZSKService & ZSKSService), enabling shipping workflows from Wordpress backend.
+Odbavení balíků pro Českou Poštu pro WooCommerce connects your WooCommerce store to the Česká Pošta B2B API (ZSKService & ZSKSService), enabling shipping workflows from Wordpress backend.
 
 From order fulfillment to label printing and shipment tracking — everything is handled directly inside your WordPress admin.
 
@@ -54,8 +54,8 @@ Authentication uses HMAC-SHA256 signature-based security.
 
 ## ⚙️ Requirements
 
-- WordPress ≥ 5.8
-- WooCommerce ≥ 5.0
+- WordPress ≥ 6.2
+- WooCommerce ≥ 5.3
 - PHP ≥ 7.4
 - Active Česká Pošta B2B contract
 

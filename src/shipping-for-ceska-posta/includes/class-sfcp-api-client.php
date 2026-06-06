@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class CPS_API_Client {
+class SFCP_API_Client {
 
     private $api_token;
     private $secret_key;
@@ -20,11 +20,11 @@ class CPS_API_Client {
     private $id_contract;
 
     public function __construct() {
-        $this->api_token    = get_option( 'cps_api_token', '' );
-        $this->secret_key   = get_option( 'cps_secret_key', '' );
-        $this->id_contract  = get_option( 'cps_id_contract', '' );
+        $this->api_token    = get_option( 'sfcp_api_token', '' );
+        $this->secret_key   = get_option( 'sfcp_secret_key', '' );
+        $this->id_contract  = get_option( 'sfcp_id_contract', '' );
 
-        $environment = get_option( 'cps_environment', 'test' );
+        $environment = get_option( 'sfcp_environment', 'test' );
         if ( $environment === 'production' ) {
             $this->base_url      = 'https://b2b.postaonline.cz:444/restservices/ZSKService/v1';
             $this->base_url_zsks = 'https://b2b.postaonline.cz:444/restservices/ZSKSService/v1';
@@ -48,7 +48,7 @@ class CPS_API_Client {
             return array(
                 'success' => false,
                 // translators: %s: Error message returned from the API.
-                'message' => sprintf( __( 'HTTP Request Error: %s', 'ceska-posta-shipping-for-woocommerce' ), $response['error'] )
+                'message' => sprintf( __( 'HTTP Request Error: %s', 'shipping-for-ceska-posta' ), $response['error'] )
             );
         }
 
@@ -59,18 +59,18 @@ class CPS_API_Client {
             if ( $code === 401 || $code === 403 ) {
                 return array(
                     'success' => false,
-                    'message' => __( 'Authentication failed. Please double-check your API Token and Secret Key.', 'ceska-posta-shipping-for-woocommerce' )
+                    'message' => __( 'Authentication failed. Please double-check your API Token and Secret Key.', 'shipping-for-ceska-posta' )
                 );
             }
             
             // Any other code (like 200 OK or 400 Bad Request/Not Found for the dummy ID) 
             // means the HMAC signature was accepted by the server.
-            $environment = get_option( 'cps_environment', 'test' );
+            $environment = get_option( 'sfcp_environment', 'test' );
             return array(
                 'success' => true,
                 'message' => sprintf( 
                     // translators: %s: Success message returned from the API.
-                    __( 'Connection successful! Authenticated with the %s environment.', 'ceska-posta-shipping-for-woocommerce' ), 
+                    __( 'Connection successful! Authenticated with the %s environment.', 'shipping-for-ceska-posta' ), 
                     ucfirst( $environment ) 
                 )
             );
@@ -78,7 +78,7 @@ class CPS_API_Client {
         
         return array(
             'success' => false,
-            'message' => __( 'Unknown connection error occurred.', 'ceska-posta-shipping-for-woocommerce' )
+            'message' => __( 'Unknown connection error occurred.', 'shipping-for-ceska-posta' )
         );
     }
     
@@ -136,9 +136,9 @@ class CPS_API_Client {
             $logger = wc_get_logger();
             $context = array( 'source' => 'ceska-posta-shipping' );
 
-            $logger->debug( 'CPS API Request: ' . $method . ' ' . $url, $context );
-            $logger->debug( 'CPS API Body: ' . ( $json_body ?: '(none)' ), $context );
-            $logger->debug( 'CPS API Content-SHA256: ' . ( isset( $headers['Authorization-Content-SHA256'] ) ? $headers['Authorization-Content-SHA256'] : '(none)' ), $context );
+            $logger->debug( 'SFCP API Request: ' . $method . ' ' . $url, $context );
+            $logger->debug( 'SFCP API Body: ' . ( $json_body ?: '(none)' ), $context );
+            $logger->debug( 'SFCP API Content-SHA256: ' . ( isset( $headers['Authorization-Content-SHA256'] ) ? $headers['Authorization-Content-SHA256'] : '(none)' ), $context );
         }
 
         $response = wp_remote_request( $url, $args );

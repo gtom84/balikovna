@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class CPS_Checkout {
+class SFCP_Checkout {
 
     private static $instance = null;
 
@@ -37,20 +37,20 @@ class CPS_Checkout {
         }
 
         wp_enqueue_script(
-            'cps-balikovna-checkout',
-            CPS_PLUGIN_URL . 'assets/js/cps-checkout.js',
+            'sfcp-balikovna-checkout',
+            SFCP_PLUGIN_URL . 'assets/js/sfcp-checkout.js',
             array( 'jquery', 'wc-checkout' ),
-            CPS_VERSION,
+            SFCP_VERSION,
             true
         );
 
         wp_localize_script(
-            'cps-balikovna-checkout',
-            'cpsBalikovna',
+            'sfcp-balikovna-checkout',
+            'sfcpBalikovna',
             array(
                 'pickerOrigin'   => 'https://b2c.cpost.cz',
-                'methodId'       => 'cps_balikovna',
-                'labelSelected'  => __( 'Vybrané výdejní místo:', 'ceska-posta-shipping-for-woocommerce' ),
+                'methodId'       => 'sfcp_balikovna',
+                'labelSelected'  => __( 'Vybrané výdejní místo:', 'shipping-for-ceska-posta' ),
                 'requiredFields' => array( 'id', 'name', 'address', 'municipality_name', 'zip' ),
             )
         );
@@ -58,17 +58,17 @@ class CPS_Checkout {
 
     public function render_balikovna_map() {
 
-        wp_nonce_field( 'cps_balikovna_checkout', 'cps_balikovna_nonce' );
+        wp_nonce_field( 'sfcp_balikovna_checkout', 'sfcp_balikovna_nonce' );
         ?>
-        <div id="cps_balikovna_container" style="display:none; margin: 20px 0; padding: 15px; border: 2px solid #ddd; background: #fdfdfd; border-radius: 4px;">
-            <h3 style="margin-top:0;"><?php esc_html_e( 'Vyberte pobočku Balíkovny', 'ceska-posta-shipping-for-woocommerce' ); ?></h3>
-            <iframe id="cps_balikovna_iframe"
+        <div id="sfcp_balikovna_container" style="display:none; margin: 20px 0; padding: 15px; border: 2px solid #ddd; background: #fdfdfd; border-radius: 4px;">
+            <h3 style="margin-top:0;"><?php esc_html_e( 'Vyberte pobočku Balíkovny', 'shipping-for-ceska-posta' ); ?></h3>
+            <iframe id="sfcp_balikovna_iframe"
                     src="https://b2c.cpost.cz/locations/?type=BALIKOVNY"
                     style="width:100%; height:550px; border:1px solid #ccc; background: #fff;"
                     allow="geolocation">
             </iframe>
-            <div id="cps_balikovna_selected" style="margin-top:12px; font-weight:600; color: #111;"></div>
-            <input type="hidden" id="cps_balikovna_point_id" name="cps_balikovna_point_id" value="">
+            <div id="sfcp_balikovna_selected" style="margin-top:12px; font-weight:600; color: #111;"></div>
+            <input type="hidden" id="sfcp_balikovna_point_id" name="sfcp_balikovna_point_id" value="">
         </div>
         <?php
     }
@@ -87,7 +87,7 @@ class CPS_Checkout {
         $is_balikovna = false;
         foreach ( $chosen_methods as $method ) {
 
-            if ( strpos( $method, 'cps_balikovna:' ) === 0 ) {
+            if ( strpos( $method, 'sfcp_balikovna:' ) === 0 ) {
                 $is_balikovna = true;
                 break;
             }
@@ -97,15 +97,15 @@ class CPS_Checkout {
             return;
         }
 
-        $nonce = sanitize_text_field( wp_unslash( $_POST['cps_balikovna_nonce'] ?? '' ) );
+        $nonce = sanitize_text_field( wp_unslash( $_POST['sfcp_balikovna_nonce'] ?? '' ) );
 
         if (
-            empty( sanitize_text_field( wp_unslash( $_POST['cps_balikovna_point_id'] ?? '' ) ) ) ||
+            empty( sanitize_text_field( wp_unslash( $_POST['sfcp_balikovna_point_id'] ?? '' ) ) ) ||
             empty( $nonce ) ||
-            ! wp_verify_nonce( $nonce, 'cps_balikovna_checkout' )
+            ! wp_verify_nonce( $nonce, 'sfcp_balikovna_checkout' )
         ) {
             wc_add_notice(
-                __( 'Prosím, vyberte si pobočku Balíkovny ze zobrazené mapy.', 'ceska-posta-shipping-for-woocommerce' ),
+                __( 'Prosím, vyberte si pobočku Balíkovny ze zobrazené mapy.', 'shipping-for-ceska-posta' ),
                 'error'
             );
         }
@@ -116,13 +116,13 @@ class CPS_Checkout {
      * tables introduced in WooCommerce 7.1.
      */
     public function save_balikovna_meta( $order, $data ) {
-        $nonce = sanitize_text_field( wp_unslash( $_POST['cps_balikovna_nonce'] ?? '' ) );
-        if ( ! wp_verify_nonce( $nonce, 'cps_balikovna_checkout' ) ) {
+        $nonce = sanitize_text_field( wp_unslash( $_POST['sfcp_balikovna_nonce'] ?? '' ) );
+        if ( ! wp_verify_nonce( $nonce, 'sfcp_balikovna_checkout' ) ) {
             return;
         }
         
-        if ( ! empty( $_POST['cps_balikovna_point_id'] ) ) {
-            $point_id = sanitize_text_field( wp_unslash( $_POST['cps_balikovna_point_id'] ?? '' ) );
+        if ( ! empty( $_POST['sfcp_balikovna_point_id'] ) ) {
+            $point_id = sanitize_text_field( wp_unslash( $_POST['sfcp_balikovna_point_id'] ?? '' ) );
             $order->update_meta_data( '_balikovna_point', $point_id );
         }
     }
@@ -134,7 +134,7 @@ class CPS_Checkout {
         $point = $order->get_meta( '_balikovna_point' );
         if ( $point ) {
             echo '<p style="border-top:1px dashed #ccc; padding-top:10px;"><strong>' .
-                 esc_html__( 'Kód vybrané Balíkovny:', 'ceska-posta-shipping-for-woocommerce' ) .
+                 esc_html__( 'Kód vybrané Balíkovny:', 'shipping-for-ceska-posta' ) .
                  '</strong> <mark>' . esc_html( $point ) . '</mark></p>';
         }
     }

@@ -1,4 +1,4 @@
-=== Česká Pošta Shipping for WooCommerce ===
+=== Odbavení balíků for Českou Poštu ===
 Contributors: gtom
 Tags: woocommerce, shipping, ceska-posta, czech-post, balikovna
 Requires at least: 6.2
@@ -7,6 +7,7 @@ Requires PHP: 7.4
 WC requires at least: 5.0
 WC tested up to: 10.8.1
 Stable tag: 1.1.0
+Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +52,23 @@ This plugin connects your WooCommerce store to the Česká Pošta B2B API (ZSKSe
 1. Upload the `ceska-posta-shipping` folder to `/wp-content/plugins/`
 2. Activate the plugin through the 'Plugins' menu
 3. Configure settings under WooCommerce → Česká Pošta
+
+== External services ==
+
+This plugin connects to the Česká Pošta B2B API (postaonline.cz) to create shipments, print labels and retrieve shipment information.
+
+It sends parcel and recipient information (name, address, phone number, email address and shipment details) when a shipment is submitted to Česká Pošta.
+
+Service provider: Česká Pošta, s.p.
+Terms and Privacy Policy:
+https://www.ceskaposta.cz/o-spolecnosti/ochrana-osobnich-udaju-gdpr
+
+The plugin also embeds the Česká Pošta/Balíkovna location picker from cpost.cz during checkout.
+
+When the pickup-point selector is used, the customer's browser loads content from cpost.cz.
+
+Terms and Privacy Policy:
+https://www.ceskaposta.cz/o-spolecnosti/ochrana-osobnich-udaju-gdpr
 
 == Changelog ==
 = 1.1.0 =

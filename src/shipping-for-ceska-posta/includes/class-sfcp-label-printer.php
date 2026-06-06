@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class CPS_Label_Printer {
+class SFCP_Label_Printer {
 
     private static $instance = null;
 
@@ -24,32 +24,32 @@ class CPS_Label_Printer {
 
     /**
      * Handle direct label download via URL parameter.
-     * URL: admin.php?cps_download_label={order_id}&_wpnonce={nonce}
+     * URL: admin.php?sfcp_download_label={order_id}&_wpnonce={nonce}
      */
     public function handle_label_download() {
-        if ( ! isset( $_GET['cps_download_label'] ) ) {
+        if ( ! isset( $_GET['sfcp_download_label'] ) ) {
             return;
         }
 
-        $order_id = absint( $_GET['cps_download_label'] );
+        $order_id = absint( $_GET['sfcp_download_label'] );
 
-        if ( ! wp_verify_nonce( isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ) : '', 'cps_download_label_' . $order_id ) ) {
-            wp_die( esc_html__( 'Security check failed.', 'ceska-posta-shipping-for-woocommerce' ) );
+        if ( ! wp_verify_nonce( isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ) : '', 'sfcp_download_label_' . $order_id ) ) {
+            wp_die( esc_html__( 'Security check failed.', 'shipping-for-ceska-posta' ) );
         }
 
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_die( esc_html__( 'Permission denied.', 'ceska-posta-shipping-for-woocommerce' ) );
+            wp_die( esc_html__( 'Permission denied.', 'shipping-for-ceska-posta' ) );
         }
 
         global $wpdb;
-        $table_name = $wpdb->prefix . 'cps_shipments';
+        $table_name = $wpdb->prefix . 'sfcp_shipments';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $shipment = $wpdb->get_row(
             $wpdb->prepare( "SELECT * FROM %i WHERE order_id = %d ORDER BY id DESC LIMIT 1", $table_name, $order_id )
         ); 
 
         if ( ! $shipment ) {
-            wp_die( esc_html__( 'Shipment not found.', 'ceska-posta-shipping-for-woocommerce' ) );
+            wp_die( esc_html__( 'Shipment not found.', 'shipping-for-ceska-posta' ) );
         }
 
         $pdf_data = '';
@@ -59,9 +59,9 @@ class CPS_Label_Printer {
             $pdf_data = base64_decode( $shipment->label_data );
         } else {
             // Fetch from API
-            $api         = new CPS_API_Client();
-            $customer_id = get_option( 'cps_customer_id', '' );
-            $id_form     = get_option( 'cps_id_form', 101 );
+            $api         = new SFCP_API_Client();
+            $customer_id = get_option( 'sfcp_customer_id', '' );
+            $id_form     = get_option( 'sfcp_id_form', 101 );
 
             $response = $api->get_parcel_printing( $customer_id, array( $shipment->parcel_code ), $id_form );
 
@@ -83,7 +83,7 @@ class CPS_Label_Printer {
         }
 
         if ( empty( $pdf_data ) ) {
-            wp_die( esc_html__( 'Label data not available.', 'ceska-posta-shipping-for-woocommerce' ) );
+            wp_die( esc_html__( 'Label data not available.', 'shipping-for-ceska-posta' ) );
         }
 
         $filename = 'ceska-posta-label-' . $shipment->parcel_code . '.pdf';

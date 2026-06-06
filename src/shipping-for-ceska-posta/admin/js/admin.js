@@ -9,28 +9,28 @@
         /**
          * Submit parcel to Česká Pošta.
          */
-        $(document).on('click', '.cps-submit-parcel', function(e) {
+        $(document).on('click', '.sfcp-submit-parcel', function(e) {
             e.preventDefault();
 
             var $btn = $(this);
             var orderId = $btn.data('order-id');
-            var $container = $btn.closest('.cps-metabox-content');
-            var $result = $container.find('.cps-submit-result');
+            var $container = $btn.closest('.sfcp-metabox-content');
+            var $result = $container.find('.sfcp-submit-result');
 
-            if (!confirm(cps_ajax.strings.confirm)) {
+            if (!confirm(sfcp_ajax.strings.confirm)) {
                 return;
             }
 
-            var prefix = $container.find('.cps-prefix-select').val();
-            var weight = $container.find('.cps-weight-input').val();
-            var cod = $container.find('.cps-cod-input').val() || 0;
+            var prefix = $container.find('.sfcp-prefix-select').val();
+            var weight = $container.find('.sfcp-weight-input').val();
+            var cod = $container.find('.sfcp-cod-input').val() || 0;
 
             $btn.prop('disabled', true);
-            $result.removeClass('success error').addClass('loading').show().text(cps_ajax.strings.submitting);
+            $result.removeClass('success error').addClass('loading').show().text(sfcp_ajax.strings.submitting);
 
-            $.post(cps_ajax.ajax_url, {
-                action: 'cps_submit_parcel',
-                _wpnonce: cps_ajax.nonce,
+            $.post(sfcp_ajax.ajax_url, {
+                action: 'sfcp_submit_parcel',
+                _wpnonce: sfcp_ajax.nonce,
                 order_id: orderId,
                 prefix: prefix,
                 weight: weight,
@@ -62,26 +62,26 @@
                 }
             }).fail(function() {
                 $btn.prop('disabled', false);
-                $result.removeClass('loading success').addClass('error').text(cps_ajax.strings.error);
+                $result.removeClass('loading success').addClass('error').text(sfcp_ajax.strings.error);
             });
         });
 
         /**
          * Check parcel status.
          */
-        $(document).on('click', '.cps-check-status', function(e) {
+        $(document).on('click', '.sfcp-check-status', function(e) {
             e.preventDefault();
 
             var $btn = $(this);
             var orderId = $btn.data('order-id');
-            var $detail = $('#cps-status-detail-' + orderId);
+            var $detail = $('#sfcp-status-detail-' + orderId);
 
             $btn.prop('disabled', true);
-            $detail.removeClass('success error').addClass('loading').show().text(cps_ajax.strings.checking);
+            $detail.removeClass('success error').addClass('loading').show().text(sfcp_ajax.strings.checking);
 
-            $.post(cps_ajax.ajax_url, {
-                action: 'cps_check_status',
-                _wpnonce: cps_ajax.nonce,
+            $.post(sfcp_ajax.ajax_url, {
+                action: 'sfcp_check_status',
+                _wpnonce: sfcp_ajax.nonce,
                 order_id: orderId
             }, function(response) {
                 $btn.prop('disabled', false);
@@ -90,7 +90,7 @@
                     var html = '<strong>' + data.current_status + '</strong>';
 
                     if (data.statuses && data.statuses.length > 0) {
-                        html += '<div class="cps-status-history"><table>';
+                        html += '<div class="sfcp-status-history"><table>';
                         html += '<tr><th>Datum</th><th>Stav</th><th>Místo</th></tr>';
                         for (var i = data.statuses.length - 1; i >= 0; i--) {
                             var s = data.statuses[i];
@@ -105,24 +105,24 @@
                 }
             }).fail(function() {
                 $btn.prop('disabled', false);
-                $detail.removeClass('loading success').addClass('error').text(cps_ajax.strings.error);
+                $detail.removeClass('loading success').addClass('error').text(sfcp_ajax.strings.error);
             });
         });
 
         /**
          * Print label.
          */
-        $(document).on('click', '.cps-print-label', function(e) {
+        $(document).on('click', '.sfcp-print-label', function(e) {
             e.preventDefault();
 
             var $btn = $(this);
             var orderId = $btn.data('order-id');
 
-            $btn.prop('disabled', true).text(cps_ajax.strings.printing);
+            $btn.prop('disabled', true).text(sfcp_ajax.strings.printing);
 
-            $.post(cps_ajax.ajax_url, {
-                action: 'cps_print_label',
-                _wpnonce: cps_ajax.nonce,
+            $.post(sfcp_ajax.ajax_url, {
+                action: 'sfcp_print_label',
+                _wpnonce: sfcp_ajax.nonce,
                 order_id: orderId
             }, function(response) {
                 $btn.prop('disabled', false).text($btn.data('original-text') || 'Print Label');
@@ -137,18 +137,18 @@
                     var url = URL.createObjectURL(blob);
                     window.open(url, '_blank');
                 } else {
-                    alert(response.data || cps_ajax.strings.error);
+                    alert(response.data || sfcp_ajax.strings.error);
                 }
             }).fail(function() {
                 $btn.prop('disabled', false).text($btn.data('original-text') || 'Print Label');
-                alert(cps_ajax.strings.error);
+                alert(sfcp_ajax.strings.error);
             });
         });
 
         /**
          * Reset/delete failed shipment.
          */
-        $(document).on('click', '.cps-reset-shipment', function(e) {
+        $(document).on('click', '.sfcp-reset-shipment', function(e) {
             e.preventDefault();
 
             var $btn = $(this);
@@ -160,25 +160,25 @@
 
             $btn.prop('disabled', true);
 
-            $.post(cps_ajax.ajax_url, {
-                action: 'cps_reset_shipment',
-                _wpnonce: cps_ajax.nonce,
+            $.post(sfcp_ajax.ajax_url, {
+                action: 'sfcp_reset_shipment',
+                _wpnonce: sfcp_ajax.nonce,
                 order_id: orderId
             }, function(response) {
                 if (response.success) {
                     location.reload();
                 } else {
-                    alert(response.data || cps_ajax.strings.error);
+                    alert(response.data || sfcp_ajax.strings.error);
                     $btn.prop('disabled', false);
                 }
             }).fail(function() {
-                alert(cps_ajax.strings.error);
+                alert(sfcp_ajax.strings.error);
                 $btn.prop('disabled', false);
             });
         });
 
         // Store original button texts
-        $('.cps-print-label').each(function() {
+        $('.sfcp-print-label').each(function() {
             $(this).data('original-text', $(this).text());
         });
 
@@ -196,7 +196,7 @@
          * Utility: render debug request/response as collapsible JSON.
          */
         function renderDebug(request, response) {
-            var html = '<div class="cps-debug-output" style="margin-top:10px;font-size:11px;">';
+            var html = '<div class="sfcp-debug-output" style="margin-top:10px;font-size:11px;">';
             if (request) {
                 html += '<details><summary style="cursor:pointer;font-weight:bold;">📤 Request JSON</summary>';
                 html += '<pre style="background:#f0f0f0;padding:8px;overflow:auto;max-height:300px;white-space:pre-wrap;word-break:break-all;">' + escapeHtml(JSON.stringify(request, null, 2)) + '</pre>';
