@@ -177,12 +177,10 @@ class SFCP_Order_Handler {
                         </select>
                     </p>
                     <p>
-                        <label for="sfcp-weight-<?php echo esc_attr( $order_id ); ?>">
+                        <strong>
                             <?php esc_html_e( 'Weight (kg):', 'shipping-for-ceska-posta' ); ?>
-                        </label>
-                        <input type="text" id="sfcp-weight-<?php echo esc_attr( $order_id ); ?>"
-                               class="sfcp-weight-input" value="<?php echo esc_attr( $order->get_meta( '_sfcp_weight' ) ?: '1' ); ?>"
-                               placeholder="1.000" style="width:80px;">
+                        </strong>
+                        <?php echo esc_html( $this->get_shipment_weight( $order ) ); ?>
                     </p>
                     <?php if ( $order->get_payment_method() === 'cod' ) : ?>
                     <p>
@@ -215,7 +213,6 @@ class SFCP_Order_Handler {
 
         $order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
         $prefix   = isset( $_POST['prefix'] ) ? sanitize_text_field( wp_unslash( $_POST['prefix'] ?? '' ) ) : 'DR';
-        $weight   = isset( $_POST['weight'] ) ? sanitize_text_field( wp_unslash( $_POST['weight'] ?? '' ) ) : '1';
         $cod      = isset( $_POST['cod'] ) ? floatval( $_POST['cod'] ) : 0;
 
         if ( ! $order_id ) {
@@ -228,7 +225,7 @@ class SFCP_Order_Handler {
         }
 
         $api = new SFCP_API_Client();
-        $parcel_data = $this->build_parcel_data( $order, $prefix, $weight, $cod );
+        $parcel_data = $this->build_parcel_data( $order, $prefix, $cod );
         $response = $api->send_parcel_service( $parcel_data );
         $dev_mode = get_option( 'sfcp_dev_mode', '' ) === '1';
 
@@ -297,7 +294,33 @@ class SFCP_Order_Handler {
         ) );
     }
 
-    private function build_parcel_data( $order, $prefix, $weight, $cod ) {
+    private function get_shipment_weight( $order ) {
+        $total_weight = 0.0;
+
+        foreach ( $order->get_items() as $item ) {
+            $product = $item->get_product();
+            if ( ! $product || ! $product->needs_shipping() ) {
+                continue;
+            }
+
+            $unit_weight = (float) $product->get_weight();
+            if ( $unit_weight > 0 ) {
+                $total_weight += $unit_weight * $item->get_quantity();
+            }
+        }
+
+        if ( $total_weight <= 0 ) {
+            return '1';
+        }
+
+        $weight_kg = wc_get_weight( $total_weight, 'kg' );
+
+        // The API accepts a decimal string with up to three fractional digits.
+        return rtrim( rtrim( number_format( max( 0.001, $weight_kg ), 3, '.', '' ), '0' ), '.' );
+    }
+
+    private function build_parcel_data( $order, $prefix, $cod ) {
+        $weight      = $this->get_shipment_weight( $order );
         $customer_id = get_option( 'sfcp_customer_id', '' );
         $post_code   = get_option( 'sfcp_post_code', '' );
 
@@ -618,10 +641,9 @@ class SFCP_Order_Handler {
             }
 
             $prefix = get_option( 'sfcp_prefix_parcel', 'DR' );
-            $weight = '1';
             $cod    = ( $order->get_payment_method() === 'cod' ) ? $order->get_total() : 0;
 
-            $parcel_data = $this->build_parcel_data( $order, $prefix, $weight, $cod );
+            $parcel_data = $this->build_parcel_data( $order, $prefix, $cod );
             $response    = $api->send_parcel_service( $parcel_data );
 
             if ( $response['success'] && isset( $response['data'] ) ) {

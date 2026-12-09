@@ -22,7 +22,6 @@
             }
 
             var prefix = $container.find('.sfcp-prefix-select').val();
-            var weight = $container.find('.sfcp-weight-input').val();
             var cod = $container.find('.sfcp-cod-input').val() || 0;
 
             $btn.prop('disabled', true);
@@ -33,7 +32,6 @@
                 _wpnonce: sfcp_ajax.nonce,
                 order_id: orderId,
                 prefix: prefix,
-                weight: weight,
                 cod: cod
             }, function(response) {
                 $btn.prop('disabled', false);
